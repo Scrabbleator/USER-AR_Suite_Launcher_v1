@@ -26,16 +26,14 @@ def _ensure_state():
 
 _ensure_state()
 
-# ---------- Helper Functions ----------
+# ---------- Helpers ----------
 def save_bundle() -> bytes:
     payload = st.session_state.bus
     payload["meta"]["last_saved"] = datetime.utcnow().isoformat() + "Z"
-    raw = json.dumps(payload, indent=2).encode("utf-8")
-    return raw
+    return json.dumps(payload, indent=2).encode("utf-8")
 
 def load_bundle(file):
-    loaded = json.loads(file.read().decode("utf-8"))
-    st.session_state.bus = loaded
+    st.session_state.bus = json.loads(file.read().decode("utf-8"))
     st.success("State loaded. All widgets restored.")
 
 def pill(label):
@@ -103,13 +101,15 @@ st.subheader("Aujourd’Hui → The A.R. Suite Testbed")
 w1, w2 = st.columns([1,1])
 w3, w4 = st.columns([1,1])
 
-# 1) Day Selector / Token Bar
+# 1) Day Selector / Token Bar  (use radio for wider Streamlit compatibility)
 with w1:
     with st.container(border=True):
         st.markdown("#### Day Selector / Token Bar")
         days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
         ds = st.session_state.bus["widgets"]["day_selector"]
-        day = st.segmented_control("Day", days, selection=ds["day"], key="day_seg")
+        # segmented_control isn't available on all Streamlit versions; use radio with horizontal layout
+        current_index = days.index(ds.get("day","Mon")) if ds.get("day","Mon") in days else 0
+        day = st.radio("Day", days, index=current_index, horizontal=True)
         st.session_state.bus["widgets"]["day_selector"]["day"] = day
 
         token = st.text_input("Add token (short label)", placeholder="e.g., Climate, Style, Scene")
