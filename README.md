@@ -1,25 +1,15 @@
-# A.R. Suite Launcher v1
+# A.R. Suite Launcher v1 — URLs wired
 
-A lightweight Streamlit **launcher + testbed** that holds 4 widgets, passes variables between them via `st.session_state`, and **saves/loads** a single JSON bundle.
+This build wires in your three deployed apps:
 
-## What’s inside
-- **Day Selector / Token Bar** — tab-style context switching tokens
-- **Token Tracker** — local cache (simulated save/load)
-- **Summary Card** — cross-app export bridge (combined payload)
-- **Settings** — launcher controls
+- A.R. Thoughts: https://gopvytcpf6zd7vkayhwjmr.streamlit.app
+- A.R. Worldbuilder v2: https://arworldbuilderv2-av2s3qva5vvyzlmizuxq6a.streamlit.app
+- Architectural Style Builder: https://ar-architectural-style-builder-rz6fwkhthg3egruznjt7n6.streamlit.app
 
-## Run locally
+Run:
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Wire up your real apps
-Edit the `tile(...)` calls in `app.py` and replace the example links with your deployed app URLs (e.g., Streamlit Cloud deployments for Worldbuilder, Style Builder, Thoughts App, Climate Builder).
-
-## Save/Load
-- **Save** button downloads `ar_suite_state.json`
-- **Load** accepts that same file and repopulates all widgets
-
----
-Coproduced with ChatGPT × Anselm Rajah — 2025-10-24
+Commit these files to GitHub and set **App file path** to `app.py` on Streamlit Cloud.

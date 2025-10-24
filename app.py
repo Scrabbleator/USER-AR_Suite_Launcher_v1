@@ -22,7 +22,7 @@ DEFAULT_STATE = {
 
 def _ensure_state():
     if "bus" not in st.session_state:
-        st.session_state.bus = DEFAULT_STATE.copy()
+        st.session_state.bus = json.loads(json.dumps(DEFAULT_STATE))  # deep copy
 
 _ensure_state()
 
@@ -38,10 +38,7 @@ def load_bundle(file):
     st.session_state.bus = loaded
     st.success("State loaded. All widgets restored.")
 
-def accent_color():
-    return st.session_state.bus["settings"]["accent"]
-
-def pill(label, help=None):
+def pill(label):
     st.markdown(
         f'<span style="display:inline-block;padding:4px 10px;border-radius:999px;'
         f'background:#eef; border:1px solid #ccd; margin-right:6px;">{label}</span>',
@@ -69,7 +66,6 @@ st.divider()
 st.subheader("Apps")
 tiles = st.columns(3)
 
-# Helper to render a tile
 def tile(col, title, emoji, subtitle, status, link=None):
     with col:
         with st.container(border=True):
@@ -82,23 +78,26 @@ def tile(col, title, emoji, subtitle, status, link=None):
                 st.button("Open App", disabled=True, use_container_width=True)
             st.write("")
 
+summary = st.session_state.bus["widgets"]["summary_card"]
+tracker = st.session_state.bus["widgets"]["token_tracker"]
+
 tile(tiles[0], "A.R. Worldbuilder", "🌐",
-     f"World: {st.session_state.bus['summary_card'].get('world') or '—'}",
-     "External app (open separately).", link="https://example.com/worldbuilder")
+     f"World: {summary.get('world') or '—'}",
+     "Open deployed app.", link="https://arworldbuilderv2-av2s3qva5vvyzlmizuxq6a.streamlit.app")
 
 tile(tiles[1], "Architectural Style Builder", "🏛️",
-     f"Style Manifesto: {st.session_state.bus['summary_card'].get('style') or '—'}",
-     "External app (open separately).", link="https://example.com/stylebuilder")
+     f"Style Manifesto: {summary.get('style') or '—'}",
+     "Open deployed app.", link="https://ar-architectural-style-builder-rz6fwkhthg3egruznjt7n6.streamlit.app")
 
 tile(tiles[2], "A.R. Thoughts (Hex Cards)", "🧠",
-     f"Entries: {len(st.session_state.bus['token_tracker'].get('tokens', []))}",
-     "Local module stub below.", link=None)
+     f"Entries: {len(tracker.get('tokens', []))}",
+     "Open deployed app.", link="https://gopvytcpf6zd7vkayhwjmr.streamlit.app")
 
-st.caption("Tip: Replace the example links above with your deployed app URLs.")
+st.caption("Tip: Save/Load state here to move quickly between apps.")
 
 st.divider()
 
-# ---------- 4‑Widget Shell (Testbed) ----------
+# ---------- 4-Widget Shell (Testbed) ----------
 st.subheader("Aujourd’Hui → The A.R. Suite Testbed")
 
 w1, w2 = st.columns([1,1])
@@ -121,13 +120,12 @@ with w1:
             )
         st.caption("Tokens represent quick context switches across apps.")
 
-        # show tokens for the selected day
         todays = [t for t in st.session_state.bus["widgets"]["day_selector"]["tokens"] if t["day"]==day]
         st.write("Tokens today:")
         for t in todays[-10:]:
             pill(t["label"])
 
-# 2) Token Tracker (local data cache)
+# 2) Token Tracker
 with w2:
     with st.container(border=True):
         st.markdown("#### Token Tracker")
@@ -140,10 +138,10 @@ with w2:
                 tt["notes"] = token_value
                 st.success("Saved to local cache.")
         st.write(f"Cached tokens: {len(tt['tokens'])}")
-        if st.expander("View cache").toggle:
+        with st.expander("View cache"):
             st.json(tt)
 
-# 3) Summary Card (cross‑app export bridge)
+# 3) Summary Card
 with w3:
     with st.container(border=True):
         st.markdown("#### Summary Card")
@@ -154,7 +152,7 @@ with w3:
         sc["scene"]   = st.text_area("Scene Snapshot", value=sc.get("scene",""))
         st.info("This panel mimics a unified export payload assembled from multiple apps.")
 
-# 4) Settings Sidebar (A.R. Launcher control panel)
+# 4) Settings
 with w4:
     with st.container(border=True):
         st.markdown("#### Settings")
@@ -171,5 +169,5 @@ st.markdown("""
 1. All four widgets write to `st.session_state.bus` (our data bus).
 2. **Save** downloads a single JSON that contains everything.
 3. **Load** restores all widget state instantly.
-4. Replace the tile links with your deployed app URLs when ready.
+4. Use the tiles above to jump to each deployed tool.
 """)
